@@ -1,0 +1,28 @@
+//Import from packages
+const express = require('express');
+const BodyParser = require('body-parser');
+
+//Import from files
+const authRouter = require('./routes/user.routes');
+const testCardioRouter = require('./routes/cardiodata.routes');
+const pyRouter = require('./routes/py.routes');
+const testDiaRouter = require('./routes/diadata.routes');
+const testLungRouter = require('./routes/lungdata.routes');
+const otpRouter = require('./routes/otp.routes');
+
+//Init
+const app = express();
+
+// middleware
+app.use(express.json());
+app.use(express.urlencoded({extended:true}));
+app.use(BodyParser.json());
+app.use(authRouter);
+app.use(testCardioRouter);
+app.use(testDiaRouter);
+app.use(testLungRouter);
+app.use(pyRouter);
+app.use(otpRouter);
+
+
+module.exports = app;
