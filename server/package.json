@@ -5,7 +5,8 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "nodemon index.js",
-    "start": "node index.js"
+    "start": "node index.js",
+    "worker": "node workers/predictionWorker.js"
   },
   "author": "",
   "license": "ISC",
@@ -29,6 +30,7 @@
     "openai": "^4.76.0",
     "path": "^0.12.7",
     "python-shell": "^5.0.0",
-    "uuid": "^11.1.0"
+    "uuid": "^11.1.0",
+    "winston": "^3.19.0"
   }
 }

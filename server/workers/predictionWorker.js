@@ -1,0 +1,147 @@
+require('dotenv').config();
+
+const mongoose = require('mongoose');
+const { Worker } = require('bullmq');
+const { exec } = require('child_process');
+const path = require('path');
+const IORedis = require('ioredis');
+
+const CardioData = require('../models/cardiodata');
+const DiaData = require('../models/diadata');
+const LungData = require('../models/lungdata');
+
+// DB connection
+mongoose.connect(process.env.URI)
+  .then(() => console.log("Worker DB connected"))
+  .catch(err => console.error("Worker DB connection error:", err));
+
+// Redis connection
+const connection = new IORedis({
+  host: '127.0.0.1',
+  port: 6379,
+  maxRetriesPerRequest: null
+});
+
+const worker = new Worker(
+  'predictionQueue',
+  async (job) => {
+
+    if (job.name !== 'prediction') return;
+
+    const { type, dataId } = job.data;
+
+    if (!type || !dataId) {
+      throw new Error("Invalid job data");
+    }
+
+    console.log(`Processing job ${job.id} | type: ${type} | ID: ${dataId}`);
+
+    let scriptPath;
+    let Model;
+
+    switch (type) {
+      case 'cardio':
+        scriptPath = path.join(
+          'G:\\Projects\\college-project\\cureo\\server\\mlmodels\\cardiovascular\\scripts',
+          'predict.py'
+        );
+        Model = CardioData;
+        break;
+
+      case 'diabetes':
+        scriptPath = path.join(
+          'G:\\Projects\\college-project\\cureo\\server\\mlmodels\\diabetes\\scripts',
+          'predict.py'
+        );
+        Model = DiaData;
+        break;
+
+      case 'lung':
+        scriptPath = path.join(
+          'G:\\Projects\\college-project\\cureo\\server\\mlmodels\\lung\\scripts',
+          'predict.py'
+        );
+        Model = LungData;
+        break;
+
+      default:
+        throw new Error("Invalid prediction type");
+    }
+
+    const command = `python "${scriptPath}" "${dataId}"`;
+
+    const options = {
+      env: {
+        ...process.env,
+        PYTHONIOENCODING: 'utf-8',
+        URI: process.env.URI
+      },
+      timeout: 30000
+    };
+
+    // Execute Python
+    const stdout = await new Promise((resolve, reject) => {
+      exec(command, options, (error, stdout, stderr) => {
+
+        if (error) {
+          console.error("Python execution error:", error.message);
+          return reject(new Error("Python execution failed"));
+        }
+
+        if (stderr) {
+          console.error("Python stderr:", stderr);
+          return reject(new Error("Python script error"));
+        }
+
+        resolve(stdout);
+      });
+    });
+
+    // Parse JSON
+    let result;
+    try {
+      result = JSON.parse(stdout);
+    } catch (err) {
+      console.error("Invalid JSON:", stdout);
+      throw new Error("Invalid JSON from Python");
+    }
+
+    // Validate ML output
+    if (!result.predicted_class || !result.predicted_probability) {
+      throw new Error("Invalid prediction output");
+    }
+
+    // DB update 
+    const updated = await Model.findByIdAndUpdate(
+      dataId,
+      {
+        predictionResult: result.predicted_class,
+        predictedProbability: result.predicted_probability
+      },
+      { new: true }
+    );
+
+    if (!updated) {
+      throw new Error("DB update failed");
+    }
+
+    console.log(`Prediction stored for ${dataId}`);
+
+    return {
+      predictionResult: result.predicted_class,
+      predictedProbability: result.predicted_probability
+    };
+  },
+  { connection }
+);
+
+// lifecycle logging
+worker.on('completed', (job) => {
+  console.log(`Job ${job.id} completed`);
+});
+
+worker.on('failed', (job, err) => {
+  console.error(`Job ${job.id} failed:`, err.message);
+});
+
+console.log("Worker running...");

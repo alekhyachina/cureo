@@ -18,12 +18,12 @@ def main():
 
     # Connect to MongoDB
     client = MongoClient(mongo_uri)
-    db = client['UserDB']
+    db = client['test']
     diadata_collection = db['diadatas']
 
     # Load the model
-    model = joblib.load("G:\\projects\\cureo\\server\\mlmodels\\diabetes\\model\\random_forest_model.pkl")
-    scaler = joblib.load("G:\\projects\\cureo\\server\\mlmodels\\diabetes\\data\\age_scaler.pkl")
+    model = joblib.load("G:\\Projects\\college-project\\cureo\\server\\mlmodels\\diabetes\\model\\random_forest_model.pkl")
+    scaler = joblib.load("G:\\Projects\\college-project\\cureo\\server\\mlmodels\\diabetes\\data\\age_scaler.pkl")
 
     # Features expected by the model
     features = [

@@ -18,11 +18,11 @@ def main():
 
     # Connect to MongoDB
     client = MongoClient(mongo_uri)
-    db = client['UserDB']
+    db = client['test']
     lungdata_collection = db['lungdatas']
 
     # Load the model
-    model = joblib.load("G:\\projects\\cureo\\server\\mlmodels\\lung\\model\\lung_cancer_model.pkl")
+    model = joblib.load("G:\\Projects\\college-project\\cureo\\server\\mlmodels\\lung\\model\\lung_cancer_model.pkl")
 
     # Features expected by the model
     features = [
