@@ -25,12 +25,12 @@ def main():
 
     # Connect to MongoDB
     client = pymongo.MongoClient(mongo_uri) 
-    db = client['UserDB'] 
+    db = client['test'] 
     cardiodata_collection = db['cardiodatas'] 
 
     # Load the model and scaler
-    model = load_model("G:\\projects\\cureo\\server\\mlmodels\\cardiovascular\\model\\mlp_model_prototype.h5", compile=False)
-    scaler = joblib.load("G:\\projects\\cureo\\server\\mlmodels\\cardiovascular\\data\\scaler_prototype.pkl")
+    model = load_model("G:\\Projects\\college-project\\cureo\\server\\mlmodels\\cardiovascular\\model\\mlp_model_prototype.h5", compile=False)
+    scaler = joblib.load("G:\\Projects\\college-project\\cureo\\server\\mlmodels\\cardiovascular\\data\\scaler_prototype.pkl")
 
     # Feature names based on the model training
     feature_names = ['age', 'gender', 'height', 'weight', 'ap_hi', 'ap_lo', 'cholesterol', 'gluc', 'smoke', 'alco', 'active', 'BMI', 'age_BMI', 'ap_hi_ap_lo']

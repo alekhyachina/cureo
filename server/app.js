@@ -9,7 +9,7 @@ const pyRouter = require('./routes/py.routes');
 const testDiaRouter = require('./routes/diadata.routes');
 const testLungRouter = require('./routes/lungdata.routes');
 const otpRouter = require('./routes/otp.routes');
-
+const jobRouter = require('./routes/job.routes');
 //Init
 const app = express();
 
@@ -23,6 +23,7 @@ app.use(testDiaRouter);
 app.use(testLungRouter);
 app.use(pyRouter);
 app.use(otpRouter);
+app.use('/api',jobRouter);
 
 
 module.exports = app;
