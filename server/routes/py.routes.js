@@ -9,8 +9,6 @@ const LungData = require('../models/lungdata');
 const User = require('../models/user');
 const predictionQueue = require('../queue/predictionQueue');
 
-const pathToCardioScript = path.join('G:\\Projects\\college-project\\cureo\\server\\mlmodels\\cardiovascular\\scripts', 'predict.py');
-
 // Route to handle cardio prediction requests
 pyRouter.post('/cardio-predict', authPy, async (req, res) => {
   const userId = req.user.id;

@@ -42,7 +42,11 @@ const worker = new Worker(
     switch (type) {
       case 'cardio':
         scriptPath = path.join(
-          'G:\\Projects\\college-project\\cureo\\server\\mlmodels\\cardiovascular\\scripts',
+          __dirname,
+          '..',
+          'mlmodels',
+          'cardiovascular',
+          'scripts',
           'predict.py'
         );
         Model = CardioData;
@@ -50,7 +54,11 @@ const worker = new Worker(
 
       case 'diabetes':
         scriptPath = path.join(
-          'G:\\Projects\\college-project\\cureo\\server\\mlmodels\\diabetes\\scripts',
+          __dirname,
+          '..',
+          'mlmodels',
+          'diabetes',
+          'scripts',
           'predict.py'
         );
         Model = DiaData;
@@ -58,7 +66,11 @@ const worker = new Worker(
 
       case 'lung':
         scriptPath = path.join(
-          'G:\\Projects\\college-project\\cureo\\server\\mlmodels\\lung\\scripts',
+          __dirname,
+          '..',
+          'mlmodels',
+          'lung',
+          'scripts',
           'predict.py'
         );
         Model = LungData;
