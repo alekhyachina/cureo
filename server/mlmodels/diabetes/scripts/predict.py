@@ -21,9 +21,10 @@ def main():
     db = client['test']
     diadata_collection = db['diadatas']
 
-    # Load the model
-    model = joblib.load("G:\\Projects\\college-project\\cureo\\server\\mlmodels\\diabetes\\model\\random_forest_model.pkl")
-    scaler = joblib.load("G:\\Projects\\college-project\\cureo\\server\\mlmodels\\diabetes\\data\\age_scaler.pkl")
+    # Load the model (paths relative to this script's location)
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    model = joblib.load(os.path.join(base_dir, '..', 'model', 'random_forest_model.pkl'))
+    scaler = joblib.load(os.path.join(base_dir, '..', 'data', 'age_scaler.pkl'))
 
     # Features expected by the model
     features = [

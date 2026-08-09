@@ -28,9 +28,10 @@ def main():
     db = client['test'] 
     cardiodata_collection = db['cardiodatas'] 
 
-    # Load the model and scaler
-    model = load_model("G:\\Projects\\college-project\\cureo\\server\\mlmodels\\cardiovascular\\model\\mlp_model_prototype.h5", compile=False)
-    scaler = joblib.load("G:\\Projects\\college-project\\cureo\\server\\mlmodels\\cardiovascular\\data\\scaler_prototype.pkl")
+    # Load the model and scaler (paths relative to this script's location)
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    model = load_model(os.path.join(base_dir, '..', 'model', 'mlp_model_prototype.h5'), compile=False)
+    scaler = joblib.load(os.path.join(base_dir, '..', 'data', 'scaler_prototype.pkl'))
 
     # Feature names based on the model training
     feature_names = ['age', 'gender', 'height', 'weight', 'ap_hi', 'ap_lo', 'cholesterol', 'gluc', 'smoke', 'alco', 'active', 'BMI', 'age_BMI', 'ap_hi_ap_lo']

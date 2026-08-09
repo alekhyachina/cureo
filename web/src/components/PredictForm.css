@@ -1,0 +1,48 @@
+.predict-form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.predict-form__grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px 20px;
+}
+
+.predict-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.predict-form__field input,
+.predict-form__field select {
+  font-family: inherit;
+  font-size: 15px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.predict-form__field input:focus,
+.predict-form__field select:focus {
+  outline: none;
+  border-color: var(--teal-400);
+}
+
+.predict-form .btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  .predict-form__grid {
+    grid-template-columns: 1fr;
+  }
+}

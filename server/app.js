@@ -1,6 +1,7 @@
 //Import from packages
 const express = require('express');
 const BodyParser = require('body-parser');
+const cors = require('cors');
 
 //Import from files
 const authRouter = require('./routes/user.routes');
@@ -14,6 +15,7 @@ const jobRouter = require('./routes/job.routes');
 const app = express();
 
 // middleware
+app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({extended:true}));
 app.use(BodyParser.json());

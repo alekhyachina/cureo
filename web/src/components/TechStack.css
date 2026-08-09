@@ -1,0 +1,37 @@
+.tech__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.tech__badge {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 20px 22px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.tech__badge strong {
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.tech__badge span {
+  font-size: 13px;
+  color: var(--muted-soft);
+}
+
+@media (max-width: 760px) {
+  .tech__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .tech__grid {
+    grid-template-columns: 1fr;
+  }
+}

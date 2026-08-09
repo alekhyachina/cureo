@@ -1,0 +1,89 @@
+.risk-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px;
+  border-radius: var(--radius-md);
+  color: #fff;
+  background: linear-gradient(135deg, #90a4ae, #607d8b);
+  box-shadow: var(--shadow-sm);
+}
+
+.risk-card--safe {
+  background: linear-gradient(135deg, #66bb6a, #2e7d32);
+}
+
+.risk-card--caution {
+  background: linear-gradient(135deg, #ffa726, #ef6c00);
+}
+
+.risk-card--danger {
+  background: linear-gradient(135deg, #ef5350, #c62828);
+}
+
+.risk-card--unknown {
+  background: linear-gradient(135deg, #b0bec5, #78909c);
+}
+
+.risk-card__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.risk-card__icon img {
+  width: 22px;
+  height: 22px;
+  filter: brightness(0) invert(1);
+}
+
+.risk-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.risk-card__label {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.85;
+}
+
+.risk-card__probability {
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.risk-card__result {
+  font-size: 15px;
+  font-weight: 600;
+  opacity: 0.95;
+}
+
+.risk-card__empty {
+  font-size: 15px;
+  opacity: 0.85;
+  margin-top: 4px;
+}
+
+.risk-card__cta {
+  align-self: flex-start;
+  margin-top: auto;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+.risk-card__cta:hover {
+  background: rgba(255, 255, 255, 0.32);
+}

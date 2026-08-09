@@ -100,9 +100,11 @@ const worker = new Worker(
           return reject(new Error("Python execution failed"));
         }
 
+        // stderr alone isn't a failure — Python/TensorFlow/sklearn print
+        // warnings there on successful runs too. `error` above already
+        // covers real failures (non-zero exit code).
         if (stderr) {
-          console.error("Python stderr:", stderr);
-          return reject(new Error("Python script error"));
+          console.warn("Python stderr (non-fatal):", stderr);
         }
 
         resolve(stdout);

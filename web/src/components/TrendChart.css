@@ -1,0 +1,10 @@
+.trend-chart {
+  width: 100%;
+}
+
+.trend-chart--empty {
+  padding: 40px 0;
+  text-align: center;
+  color: var(--muted-soft);
+  font-size: 14px;
+}
