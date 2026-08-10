@@ -40,7 +40,6 @@ class _HomePageState extends State<HomePage> {
   int notificationCount = 0;
 
   final TextEditingController _chatController = TextEditingController();
-  String _chatbotReply = '';
 
   @override
   void initState() {
@@ -553,7 +552,6 @@ class _HomePageState extends State<HomePage> {
   void _showCreateNewAccountDialog(BuildContext context) {
     final nameController = TextEditingController();
     final emailController = TextEditingController();
-    final phoneController = TextEditingController();
     final passwordController = TextEditingController();
 
     showDialog(

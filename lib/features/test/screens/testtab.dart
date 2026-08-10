@@ -86,7 +86,6 @@ class _MyFormState extends State<MyForm> {
   final TextEditingController _alcoholController = TextEditingController();
   final TextEditingController _activController = TextEditingController();
 
-  bool _isLoading = false;
   bool _showGenerateButton = false;
 
   double? _getNumFromController(TextEditingController controller) {
@@ -113,17 +112,9 @@ class _MyFormState extends State<MyForm> {
   }
 
   void getPredictData() async {
-    setState(() {
-      _isLoading = true;
-    });
-
     await testService.getCardioPredictData(
       context: context,
     );
-
-    setState(() {
-      _isLoading = false;
-    });
   }
 
   void getCardioData() {
@@ -750,11 +741,9 @@ class _AnimatedFormExampleState extends State<AnimatedFormExample>
   final TextEditingController _alopeciaController = TextEditingController();
   final TextEditingController _obesityController = TextEditingController();
 
-  bool _isLoading = false;
   bool _showGenerateButton = false;
   // Animation Controllers
   late AnimationController _animationController;
-  late Animation<double> _fadeInAnimation;
 
   @override
   void initState() {
@@ -764,14 +753,6 @@ class _AnimatedFormExampleState extends State<AnimatedFormExample>
     _animationController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 800),
-    );
-
-    // Fade-in animation
-    _fadeInAnimation = Tween<double>(begin: 1, end: 1.1).animate(
-      CurvedAnimation(
-        parent: _animationController,
-        curve: Curves.easeInOut,
-      ),
     );
 
     // Start the fade-in animation
@@ -1686,11 +1667,9 @@ class _LungCancer extends State<LungCancer>
       TextEditingController();
   final TextEditingController _chest_painController = TextEditingController();
 
-  bool _isLoading = false;
   bool _showGenerateButton = false;
   // Animation Controllers
   late AnimationController _animationController;
-  late Animation<double> _fadeInAnimation;
 
   @override
   void initState() {
@@ -1700,14 +1679,6 @@ class _LungCancer extends State<LungCancer>
     _animationController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 800),
-    );
-
-    // Fade-in animation
-    _fadeInAnimation = Tween<double>(begin: 0, end: 1).animate(
-      CurvedAnimation(
-        parent: _animationController,
-        curve: Curves.easeInOut,
-      ),
     );
 
     // Start the fade-in animation
