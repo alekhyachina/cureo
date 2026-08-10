@@ -43,7 +43,7 @@ export default function Overview() {
   return (
     <div className="dashboard-page">
       <div className="dashboard-page__header">
-        <h1>Welcome back, {user?.fullName?.split(' ')[0] || 'there'} 👋</h1>
+        <h1>Welcome back, {user?.fullName?.split(' ')[0] || 'there'}</h1>
         <p>Here&rsquo;s your latest health risk snapshot.</p>
       </div>
 

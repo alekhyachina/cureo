@@ -25,10 +25,12 @@
 }
 
 .chatbot__header button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: none;
   border: none;
   color: #fff;
-  font-size: 15px;
   cursor: pointer;
   opacity: 0.85;
 }
@@ -99,8 +101,10 @@
   height: 38px;
   border-radius: 50%;
   border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: var(--teal-600);
   color: #fff;
   cursor: pointer;
-  font-size: 14px;
 }

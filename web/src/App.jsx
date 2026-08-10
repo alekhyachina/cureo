@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext.jsx';
+import { NotificationProvider } from './context/NotificationContext.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import DashboardLayout from './components/DashboardLayout.jsx';
 import Landing from './pages/Landing.jsx';
@@ -14,20 +15,22 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <Routes>
-          <Route path="/" element={<Landing />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/signup" element={<Signup />} />
+        <NotificationProvider>
+          <Routes>
+            <Route path="/" element={<Landing />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/signup" element={<Signup />} />
 
-          <Route path="/dashboard" element={<ProtectedRoute />}>
-            <Route element={<DashboardLayout />}>
-              <Route index element={<Overview />} />
-              <Route path="predict/:disease" element={<Predict />} />
-              <Route path="reports/:disease" element={<Reports />} />
-              <Route path="trends" element={<Trends />} />
+            <Route path="/dashboard" element={<ProtectedRoute />}>
+              <Route element={<DashboardLayout />}>
+                <Route index element={<Overview />} />
+                <Route path="predict/:disease" element={<Predict />} />
+                <Route path="reports/:disease" element={<Reports />} />
+                <Route path="trends" element={<Trends />} />
+              </Route>
             </Route>
-          </Route>
-        </Routes>
+          </Routes>
+        </NotificationProvider>
       </AuthProvider>
     </BrowserRouter>
   );

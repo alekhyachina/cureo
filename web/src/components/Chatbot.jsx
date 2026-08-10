@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { X, Send } from 'lucide-react';
 import './Chatbot.css';
 
 // Placeholder only — the real assistant (server/routes/cardiodata.routes.js
@@ -77,7 +78,7 @@ export default function Chatbot({ onClose }) {
       <div className="chatbot__header">
         <span>Cureo Chatbot</span>
         <button type="button" onClick={onClose} aria-label="Close chat">
-          ✕
+          <X size={16} />
         </button>
       </div>
 
@@ -98,7 +99,7 @@ export default function Chatbot({ onClose }) {
           onChange={(e) => setInput(e.target.value)}
         />
         <button type="submit" aria-label="Send message">
-          ➤
+          <Send size={15} />
         </button>
       </form>
     </div>

@@ -221,9 +221,11 @@
 }
 
 .report-detail__header button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: none;
   border: none;
-  font-size: 16px;
   cursor: pointer;
   color: var(--muted);
 }

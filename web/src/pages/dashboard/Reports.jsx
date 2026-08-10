@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { X } from 'lucide-react';
 import { DISEASES, getRiskTone } from '../../data/diseaseConfig.js';
 import { fetchReportList, deleteReport } from '../../api/predictions.js';
 import DiseaseIcon from '../../components/DiseaseIcon.jsx';
@@ -129,7 +130,7 @@ export default function Reports() {
             <div className="report-detail__header">
               <h2>{disease.label} Report</h2>
               <button type="button" onClick={() => setSelected(null)} aria-label="Close">
-                ✕
+                <X size={16} />
               </button>
             </div>
 

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import './Calendar.css';
 
 const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
@@ -35,11 +36,11 @@ export default function Calendar({ markedDates, selectedDate, onSelectDate }) {
     <div className="calendar">
       <div className="calendar__header">
         <button type="button" onClick={() => changeMonth(-1)} aria-label="Previous month">
-          ‹
+          <ChevronLeft size={16} />
         </button>
         <strong>{monthLabel}</strong>
         <button type="button" onClick={() => changeMonth(1)} aria-label="Next month">
-          ›
+          <ChevronRight size={16} />
         </button>
       </div>
 

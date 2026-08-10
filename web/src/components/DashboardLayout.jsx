@@ -1,9 +1,14 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Menu, MessageCircle, User, Pencil } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { DISEASE_LIST } from '../data/diseaseConfig.js';
+import { useAvatar } from '../hooks/useAvatar.js';
+import { getAvatarSrc } from '../data/avatars.js';
 import DiseaseIcon from './DiseaseIcon.jsx';
 import Chatbot from './Chatbot.jsx';
+import NotificationBell from './NotificationBell.jsx';
+import AvatarPicker from './AvatarPicker.jsx';
 import logo from '../assets/logo.png';
 import './DashboardLayout.css';
 
@@ -12,6 +17,9 @@ export default function DashboardLayout() {
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
+  const [avatarPickerOpen, setAvatarPickerOpen] = useState(false);
+  const [avatar, setAvatar] = useAvatar();
+  const avatarSrc = getAvatarSrc(avatar);
 
   function handleLogout() {
     logout();
@@ -54,10 +62,22 @@ export default function DashboardLayout() {
         </nav>
 
         <div className="dash__user">
-          <div className="dash__user-info">
-            <strong>{user?.fullName}</strong>
-            <span>{user?.email}</span>
-          </div>
+          <button
+            type="button"
+            className="dash__user-card"
+            onClick={() => setAvatarPickerOpen(true)}
+          >
+            <span className="dash__avatar">
+              {avatarSrc ? <img src={avatarSrc} alt="" /> : <User size={20} className="dash__avatar-fallback" />}
+              <span className="dash__avatar-edit">
+                <Pencil size={9} />
+              </span>
+            </span>
+            <span className="dash__user-info">
+              <strong>{user?.fullName}</strong>
+              <span>{user?.email}</span>
+            </span>
+          </button>
           <button type="button" className="btn btn-secondary btn-block" onClick={handleLogout}>
             Log Out
           </button>
@@ -74,9 +94,11 @@ export default function DashboardLayout() {
             onClick={() => setSidebarOpen((open) => !open)}
             aria-label="Toggle menu"
           >
-            ☰
+            <Menu size={20} />
           </button>
           <span className="dash__topbar-title">Health Dashboard</span>
+          <div className="dash__topbar-spacer" />
+          <NotificationBell />
         </header>
 
         <main className="dash__content">
@@ -84,13 +106,17 @@ export default function DashboardLayout() {
         </main>
       </div>
 
+      {avatarPickerOpen && (
+        <AvatarPicker current={avatar} onSelect={setAvatar} onClose={() => setAvatarPickerOpen(false)} />
+      )}
+
       <button
         type="button"
         className="dash__chat-fab"
         onClick={() => setChatOpen(true)}
         aria-label="Open Cureo chatbot"
       >
-        💬
+        <MessageCircle size={24} />
       </button>
       {chatOpen && <Chatbot onClose={() => setChatOpen(false)} />}
     </div>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { DISEASES } from '../../data/diseaseConfig.js';
 import { submitData, runPrediction, fetchLatestCard } from '../../api/predictions.js';
+import { useNotifications } from '../../context/NotificationContext.jsx';
 import PredictForm from '../../components/PredictForm.jsx';
 import RiskCard from '../../components/RiskCard.jsx';
 import DiseaseIcon from '../../components/DiseaseIcon.jsx';
@@ -26,6 +27,7 @@ function emptyValues(disease) {
 export default function Predict() {
   const { disease: diseaseKey } = useParams();
   const disease = DISEASES[diseaseKey];
+  const { addNotification } = useNotifications();
 
   const [values, setValues] = useState(() => (disease ? emptyValues(disease) : {}));
   const [phase, setPhase] = useState('idle'); // idle | working | done | timeout | error
@@ -72,6 +74,11 @@ export default function Predict() {
       const card = await fetchLatestCard(disease);
       setResult(card?.[disease.dataKey] ?? null);
       setPhase('done');
+      addNotification(
+        'New Report Available',
+        `Your latest ${disease.label.toLowerCase()} analysis report is ready.`,
+        { disease: disease.key },
+      );
     } catch (err) {
       setErrorMsg(err.message);
       setPhase('error');

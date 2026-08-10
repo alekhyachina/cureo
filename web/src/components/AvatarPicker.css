@@ -1,0 +1,71 @@
+.avatar-picker-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 38, 34, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 80;
+}
+
+.avatar-picker {
+  background: var(--surface);
+  border-radius: var(--radius-md);
+  max-width: 380px;
+  width: 100%;
+  padding: 24px;
+}
+
+.avatar-picker__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.avatar-picker__header h2 {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.avatar-picker__header button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.avatar-picker__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.avatar-picker__option {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--surface-alt);
+}
+
+.avatar-picker__option img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar-picker__option:hover {
+  border-color: var(--teal-200);
+}
+
+.avatar-picker__option--selected {
+  border-color: var(--teal-500);
+}
