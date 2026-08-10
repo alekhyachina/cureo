@@ -10,6 +10,15 @@ const CardioData = require('../models/cardiodata');
 const DiaData = require('../models/diadata');
 const LungData = require('../models/lungdata');
 
+// The diabetes/lung models are scikit-learn 1.2.2 pickles (RandomForest /
+// DecisionTree) — sklearn changed the binary tree-node format in a later
+// release, so they can't be unpickled by newer scikit-learn. 1.2.2 has no
+// Python 3.12 wheel either, so they run in an isolated Python 3.9 venv
+// pinned to the matching versions instead of the system interpreter.
+// Cardio (TensorFlow/Keras + StandardScaler) has no such conflict and
+// keeps using the system Python.
+const LEGACY_PYTHON = path.join(__dirname, '..', 'mlmodels', '.venv-legacy', 'Scripts', 'python.exe');
+
 // DB connection
 mongoose.connect(process.env.URI)
   .then(() => console.log("Worker DB connected"))
@@ -38,6 +47,7 @@ const worker = new Worker(
 
     let scriptPath;
     let Model;
+    let pythonExecutable = 'python';
 
     switch (type) {
       case 'cardio':
@@ -62,6 +72,7 @@ const worker = new Worker(
           'predict.py'
         );
         Model = DiaData;
+        pythonExecutable = LEGACY_PYTHON;
         break;
 
       case 'lung':
@@ -74,13 +85,14 @@ const worker = new Worker(
           'predict.py'
         );
         Model = LungData;
+        pythonExecutable = LEGACY_PYTHON;
         break;
 
       default:
         throw new Error("Invalid prediction type");
     }
 
-    const command = `python "${scriptPath}" "${dataId}"`;
+    const command = `"${pythonExecutable}" "${scriptPath}" "${dataId}"`;
 
     const options = {
       env: {

@@ -1,0 +1,21 @@
+# Dependencies for mlmodels/.venv-legacy (Python 3.9)
+# Used by predictionWorker.js for the diabetes and lung predictions.
+#
+# The diabetes (RandomForestClassifier) and lung (AdaBoostClassifier)
+# models are pickles saved with scikit-learn 1.2.2. Tree-based estimators
+# changed their internal binary tree-node format in a later scikit-learn
+# release, so these pickles cannot be unpickled with newer scikit-learn
+# (they raise/misbehave, unlike simple estimators such as StandardScaler,
+# which is why the cardio script still works fine on the system Python).
+# scikit-learn 1.2.2 has no Python 3.12 wheel, hence the pinned Python 3.9 venv.
+#
+# Recreate with:
+#   py -3.9 -m venv mlmodels/.venv-legacy
+#   mlmodels/.venv-legacy/Scripts/pip install -r mlmodels/requirements-legacy.txt
+
+scikit-learn==1.2.2
+numpy==1.26.4
+pandas==2.3.3
+scipy==1.13.1
+joblib==1.5.3
+pymongo==4.17.0

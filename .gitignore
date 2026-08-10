@@ -53,3 +53,7 @@ server/.env
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Legacy Python venv for sklearn 1.2.2 (diabetes/lung models) - recreate via
+# server/mlmodels/requirements-legacy.txt, see that file for instructions
+server/mlmodels/.venv-legacy/
