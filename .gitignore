@@ -57,3 +57,9 @@ yarn-error.log*
 # Legacy Python venv for sklearn 1.2.2 (diabetes/lung models) - recreate via
 # server/mlmodels/requirements-legacy.txt, see that file for instructions
 server/mlmodels/.venv-legacy/
+
+# Python venv for the cardio model, which needs Keras 3 (the .h5 was saved
+# with Keras 3.3.3 and Keras 2 cannot deserialize it). Recreate with:
+#   py -3.11 -m venv server/mlmodels/.venv-cardio
+#   server/mlmodels/.venv-cardio/Scripts/pip install "tensorflow>=2.17,<2.21" pandas joblib scikit-learn pymongo
+server/mlmodels/.venv-cardio/

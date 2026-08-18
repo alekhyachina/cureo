@@ -1,0 +1,16 @@
+{
+  "name": "cureo",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Cureo monorepo root. Development launcher only — the Flutter app (lib/), API (server/) and web app (web/) each keep their own manifests.",
+  "scripts": {
+    "dev": "node scripts/dev.js",
+    "dev:api": "npm --prefix server start",
+    "dev:worker": "npm --prefix server run worker",
+    "dev:web": "npm --prefix web run dev",
+    "install:all": "npm --prefix server install && npm --prefix web install"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
