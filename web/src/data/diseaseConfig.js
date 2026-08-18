@@ -30,9 +30,11 @@ export const DISEASES = {
       deleteBase: '/delete-cardio-report',
     },
     fields: [
-      { key: 'age', label: 'Age', type: 'number', hint: 'in years' },
-      { key: 'height', label: 'Height', type: 'number', hint: 'in meters' },
-      { key: 'weight', label: 'Weight', type: 'number', hint: 'in kg' },
+      { key: 'age', label: 'Age', type: 'number', hint: 'in years', min: 1, max: 120 },
+      // Centimetres, not metres: the model's scaler was fitted on cm
+      // (mean 164.44). See mlmodels/cardiovascular/scripts/predict.py.
+      { key: 'height', label: 'Height', type: 'number', hint: 'in cm (e.g. 170)', min: 100, max: 250 },
+      { key: 'weight', label: 'Weight', type: 'number', hint: 'in kg', min: 20, max: 300 },
       {
         key: 'gender',
         label: 'Gender',
@@ -42,8 +44,8 @@ export const DISEASES = {
           { value: '2', label: 'Female' },
         ],
       },
-      { key: 'ap_hi', label: 'Systolic Pressure', type: 'number', hint: 'in mm of Hg' },
-      { key: 'ap_lo', label: 'Diastolic Pressure', type: 'number', hint: 'in mm of Hg' },
+      { key: 'ap_hi', label: 'Systolic Pressure', type: 'number', hint: 'in mm of Hg (the higher number)', min: 50, max: 300 },
+      { key: 'ap_lo', label: 'Diastolic Pressure', type: 'number', hint: 'in mm of Hg (the lower number)', min: 30, max: 200 },
       {
         key: 'cholesterol',
         label: 'Blood Cholesterol Level',
@@ -68,6 +70,18 @@ export const DISEASES = {
       { key: 'alco', label: 'Do you consume alcohol?', type: 'select', options: YES_NO_1_0 },
       { key: 'activ', label: 'Do you exercise regularly?', type: 'select', options: YES_NO_1_0 },
     ],
+    // Checked on submit. min/max cannot express this: 80 and 120 are each
+    // individually valid, but systolic below diastolic means they were
+    // entered the wrong way round. Mirrors the pre('validate') hook in
+    // server/models/cardiodata.js.
+    validate: (values) => {
+      const hi = Number(values.ap_hi);
+      const lo = Number(values.ap_lo);
+      if (Number.isFinite(hi) && Number.isFinite(lo) && hi <= lo) {
+        return 'Systolic pressure must be higher than diastolic — those two values look swapped.';
+      }
+      return null;
+    },
   },
 
   diabetes: {
@@ -87,7 +101,7 @@ export const DISEASES = {
       deleteBase: '/delete-dia-report',
     },
     fields: [
-      { key: 'age', label: 'Age', type: 'number', hint: 'in years (20-65)' },
+      { key: 'age', label: 'Age', type: 'number', hint: 'in years (20-65)', min: 20, max: 65 },
       {
         key: 'gender',
         label: 'Gender',
@@ -140,7 +154,7 @@ export const DISEASES = {
           { value: '1', label: 'Female' },
         ],
       },
-      { key: 'age', label: 'Age', type: 'number', hint: 'in years (15-90)' },
+      { key: 'age', label: 'Age', type: 'number', hint: 'in years (15-90)', min: 15, max: 90 },
       { key: 'smoking', label: 'Do you smoke?', type: 'select', options: YES_NO_1_2 },
       { key: 'yellow_fingers', label: 'Do you have yellow fingers?', type: 'select', options: YES_NO_1_2 },
       { key: 'anxiety', label: 'Do you suffer from anxiety?', type: 'select', options: YES_NO_1_2 },

@@ -13,11 +13,14 @@ const LungData = require('../models/lungdata');
 // The diabetes/lung models are scikit-learn 1.2.2 pickles (RandomForest /
 // DecisionTree) — sklearn changed the binary tree-node format in a later
 // release, so they can't be unpickled by newer scikit-learn. 1.2.2 has no
-// Python 3.12 wheel either, so they run in an isolated Python 3.9 venv
-// pinned to the matching versions instead of the system interpreter.
-// Cardio (TensorFlow/Keras + StandardScaler) has no such conflict and
-// keeps using the system Python.
+// Python 3.12 wheel either, so they run in an isolated venv pinned to the
+// matching versions instead of the system interpreter.
+// Cardio has the mirror-image conflict: mlp_model_prototype.h5 was saved
+// with Keras 3.3.3 (its InputLayer config uses `batch_shape`), which Keras 2
+// cannot deserialize — it fails with "Unrecognized keyword arguments:
+// ['batch_shape']". So cardio gets its own venv on TensorFlow 2.x/Keras 3.
 const LEGACY_PYTHON = path.join(__dirname, '..', 'mlmodels', '.venv-legacy', 'Scripts', 'python.exe');
+const CARDIO_PYTHON = path.join(__dirname, '..', 'mlmodels', '.venv-cardio', 'Scripts', 'python.exe');
 
 // DB connection
 mongoose.connect(process.env.URI)
@@ -60,6 +63,7 @@ const worker = new Worker(
           'predict.py'
         );
         Model = CardioData;
+        pythonExecutable = CARDIO_PYTHON;
         break;
 
       case 'diabetes':
@@ -137,12 +141,17 @@ const worker = new Worker(
       throw new Error("Invalid prediction output");
     }
 
-    // DB update 
+    // Inputs the model had to extrapolate on. Only the cardio script emits
+    // these today; the others simply return an empty list.
+    const warnings = Array.isArray(result.warnings) ? result.warnings : [];
+
+    // DB update
     const updated = await Model.findByIdAndUpdate(
       dataId,
       {
         predictionResult: result.predicted_class,
-        predictedProbability: result.predicted_probability
+        predictedProbability: result.predicted_probability,
+        warnings
       },
       { new: true }
     );
@@ -151,11 +160,15 @@ const worker = new Worker(
       throw new Error("DB update failed");
     }
 
-    console.log(`Prediction stored for ${dataId}`);
+    console.log(
+      `Prediction stored for ${dataId}` +
+        (warnings.length ? ` (${warnings.length} range warning(s))` : '')
+    );
 
     return {
       predictionResult: result.predicted_class,
-      predictedProbability: result.predicted_probability
+      predictedProbability: result.predicted_probability,
+      warnings
     };
   },
   { connection }

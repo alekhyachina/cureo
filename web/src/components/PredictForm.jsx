@@ -27,6 +27,8 @@ export default function PredictForm({ fields, values, onChange, onSubmit, submit
                 type="number"
                 step="any"
                 required
+                min={field.min}
+                max={field.max}
                 placeholder={field.hint}
                 value={values[field.key] ?? ''}
                 onChange={(e) => onChange(field.key, e.target.value)}

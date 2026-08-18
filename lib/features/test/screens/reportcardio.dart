@@ -389,7 +389,7 @@ Future<Uint8List> _generatePdf() async {
                       style: TextStyle(fontSize: 18)),
                   Text('Age: ${patientData['age']} years',
                       style: TextStyle(fontSize: contentFontSize)),
-                  Text('Height: ${patientData['height']} m',
+                  Text('Height: ${patientData['height']} cm',
                       style: TextStyle(fontSize: contentFontSize)),
                   Text('Weight: ${patientData['weight']} kg',
                       style: TextStyle(fontSize: contentFontSize)),

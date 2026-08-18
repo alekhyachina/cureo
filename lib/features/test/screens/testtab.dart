@@ -260,7 +260,7 @@ class _MyFormState extends State<MyForm> {
                       controller: _heightController,
                       decoration: InputDecoration(
                         labelText: 'Height',
-                        hintText: 'in meters',
+                        hintText: 'in cm (e.g. 170)',
                         hintStyle: const TextStyle(
                           fontSize: 16.0,
                           color: Color.fromARGB(255, 172, 169, 169),

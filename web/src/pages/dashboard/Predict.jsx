@@ -56,6 +56,16 @@ export default function Predict() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+
+    // Cross-field checks the browser cannot express with min/max alone
+    // (e.g. systolic must exceed diastolic — each is valid on its own).
+    const crossFieldError = disease.validate?.(values);
+    if (crossFieldError) {
+      setErrorMsg(crossFieldError);
+      setPhase('error');
+      return;
+    }
+
     setPhase('working');
     setErrorMsg('');
     setStatusText('Submitting your data…');
