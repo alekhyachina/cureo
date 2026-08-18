@@ -28,9 +28,33 @@ export async function runPrediction(disease, { onStatusChange } = {}) {
   const { jobId } = await apiFetch(disease.endpoints.predict, { method: 'POST' });
   onStatusChange?.('queued');
 
+  // A poll failure must not abort the run. The job continues on the server
+  // regardless, so one transient 500 (a Redis blip) or a momentarily
+  // unresolvable id used to throw out of runPrediction entirely and tell the
+  // user their prediction failed — while it was in fact completing and being
+  // written to their report list. Only give up after several consecutive
+  // failures, and never on a single one.
+  let consecutiveErrors = 0;
+  const MAX_CONSECUTIVE_ERRORS = 4;
+
   for (let attempt = 0; attempt < MAX_POLL_ATTEMPTS; attempt += 1) {
     await sleep(POLL_INTERVAL_MS);
-    const status = await apiFetch(`/api/job-status/${jobId}`, { timeoutMs: 8000 });
+
+    let status;
+    try {
+      status = await apiFetch(`/api/job-status/${jobId}`, { timeoutMs: 8000 });
+      consecutiveErrors = 0;
+    } catch (err) {
+      // A 401 is terminal — the session is gone and retrying cannot help.
+      if (err.status === 401) throw err;
+      consecutiveErrors += 1;
+      console.warn(`[predict] poll ${attempt + 1} failed (${consecutiveErrors}/${MAX_CONSECUTIVE_ERRORS}):`, err.message);
+      if (consecutiveErrors >= MAX_CONSECUTIVE_ERRORS) {
+        throw new Error('Lost contact with the server while waiting for your result. It may still be processing — check Reports.');
+      }
+      continue;
+    }
+
     onStatusChange?.(status.state);
 
     if (status.state === 'completed') {

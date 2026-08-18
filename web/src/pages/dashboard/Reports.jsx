@@ -64,7 +64,16 @@ export default function Reports() {
   }
 
   async function handleDelete(reportId) {
+    // Deleting a health record is permanent — the server hard-deletes the
+    // document — and the Delete button sits next to View with the same styling,
+    // so a misclick destroyed data with no undo and no confirmation.
+    const confirmed = window.confirm(
+      'Permanently delete this report?\n\nThis cannot be undone, and the record will be removed from your history and trends.',
+    );
+    if (!confirmed) return;
+
     setDeletingId(reportId);
+    setError('');
     try {
       await deleteReport(disease, reportId);
       setReports((prev) => prev.filter((report) => report._id !== reportId));

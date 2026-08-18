@@ -18,15 +18,30 @@ export default function Overview() {
       setLoading(true);
       setError('');
       try {
-        const results = await Promise.all(
+        // allSettled, not all: Promise.all rejects on the FIRST failure, so a
+        // single failing disease endpoint left `cards` empty and every card
+        // rendered "No report yet" — telling a user with real reports that they
+        // have none. Each disease now succeeds or fails independently.
+        const results = await Promise.allSettled(
           DISEASE_LIST.map((disease) => fetchLatestCard(disease)),
         );
         if (cancelled) return;
         const next = {};
+        const failed = [];
         DISEASE_LIST.forEach((disease, index) => {
-          next[disease.key] = results[index]?.[disease.dataKey] ?? null;
+          const outcome = results[index];
+          if (outcome.status === 'fulfilled') {
+            next[disease.key] = outcome.value?.[disease.dataKey] ?? null;
+          } else {
+            next[disease.key] = null;
+            failed.push(disease.label);
+            console.error(`[overview] ${disease.key} card failed:`, outcome.reason);
+          }
         });
         setCards(next);
+        if (failed.length) {
+          setError(`Could not load: ${failed.join(', ')}. Other results are shown.`);
+        }
       } catch (err) {
         if (!cancelled) setError(err.message);
       } finally {

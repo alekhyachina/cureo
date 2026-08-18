@@ -30,6 +30,18 @@ export function AuthProvider({ children }) {
     loadUser();
   }, [loadUser]);
 
+  // apiFetch emits this whenever the server rejects the token (401). Without
+  // it, loadUser's catch was the ONLY place a bad token got cleared, and that
+  // runs once on mount — so a token revoked or expired mid-session left the
+  // user on a page where every request failed with no way back to /login.
+  useEffect(() => {
+    function handleUnauthorized() {
+      setUser(null);
+    }
+    window.addEventListener('cureo:unauthorized', handleUnauthorized);
+    return () => window.removeEventListener('cureo:unauthorized', handleUnauthorized);
+  }, []);
+
   function login(token, userData) {
     persistToken(token);
     setUser(userData);
