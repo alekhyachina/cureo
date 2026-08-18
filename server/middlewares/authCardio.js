@@ -14,7 +14,12 @@ const authCardio = (req, res, next) => {
     req.user = verified;  
     next();
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    // 401, not 500: an invalid, malformed or expired token is the
+    // caller's problem, not a server fault. The old form also echoed
+    // jwt's raw message ('invalid signature', 'jwt malformed', and
+    // 'secretOrPrivateKey must have a value' — which confirms an unset
+    // JWT_SECRET) straight back to the client.
+    return res.status(401).json({ msg: 'Invalid or expired token, authorization denied.' });
   }
 };
 

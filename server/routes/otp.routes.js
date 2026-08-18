@@ -50,8 +50,14 @@ otpRouter.post('/api/verify-otp', async (req, res) => {
       return res.status(400).json({ message: 'Invalid OTP' });
     }
 
-    // Delete OTP once verified
-    await OtpVerification.deleteOne({ email });
+    // Mark rather than delete. /api/reset-password consumes this record as
+    // proof that verification happened; deleting it here left that route with
+    // nothing to check, which is why it accepted any email outright. The
+    // document still expires via the createdAt TTL, so the reset window stays
+    // bounded (~5 minutes from send-otp, not from this call — save() does not
+    // reset createdAt).
+    record.verified = true;
+    await record.save();
     res.status(200).json({ message: 'OTP verified successfully' });
   } catch (err) {
     res.status(500).json({ message: 'OTP verification failed' });

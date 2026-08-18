@@ -22,6 +22,15 @@ const userSchema = mongoose.Schema({
     password: {
         type: String,
         required: true,
+        // Excluded from every query by default. Three handlers spread the raw
+        // document into their response (`{ token, ...user._doc }`), which was
+        // shipping the bcrypt hash to the client on signin, on switch-profile
+        // (someone ELSE's hash) and on GET /. A toJSON transform would not have
+        // helped — spreading `_doc` bypasses it — so this is enforced at the
+        // query layer instead. The two places that genuinely need it,
+        // bcrypt.compare in signin and link-existing-user, opt back in with
+        // .select('+password').
+        select: false,
     },
     groupId: {
     type: String,

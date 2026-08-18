@@ -1,23 +1,30 @@
 const express = require('express');
 const jobRouter = express.Router();
-const { Queue } = require('bullmq');
-const IORedis = require('ioredis');
+const authPy = require('../middlewares/authPy');
 
-const connection = new IORedis({
-  host: '127.0.0.1',
-  port: 6379,
-  maxRetriesPerRequest: null
-});
+// Reuse the single shared Queue instance rather than constructing a second
+// one with its own Redis connection, which is what this file used to do.
+const predictionQueue = require('../queue/predictionQueue');
 
-const predictionQueue = new Queue('predictionQueue', { connection });
-
+// Both routes were completely unauthenticated. BullMQ assigns sequential
+// integer job ids by default (no custom jobId is passed at enqueue time), so
+// anyone could walk 1, 2, 3... and read other people's disease-risk results —
+// and, on failure, the raw Python stderr. Jobs now carry the submitting
+// userId and both routes verify it.
+//
+// Jobs queued before this change carry no userId and will 404 for their own
+// owner. That is deliberate and self-correcting: completed jobs age out after
+// 600s and neither client ever fetches a historical job.
+function ownsJob(job, req) {
+  return Boolean(job.data && job.data.userId) && job.data.userId === req.user.id;
+}
 
 // Job Status
-jobRouter.get('/job-status/:jobId', async (req, res) => {
+jobRouter.get('/job-status/:jobId', authPy, async (req, res) => {
   try {
     const job = await predictionQueue.getJob(req.params.jobId);
 
-    if (!job) {
+    if (!job || !ownsJob(job, req)) {
       return res.status(404).json({ status: 'not found' });
     }
 
@@ -29,26 +36,31 @@ jobRouter.get('/job-status/:jobId', async (req, res) => {
     });
 
   } catch (err) {
+    console.error('Error fetching job status:', err);
     res.status(500).json({ error: 'Error fetching job status' });
   }
 });
 
 
 // Job Result
-jobRouter.get('/job-result/:jobId', async (req, res) => {
+jobRouter.get('/job-result/:jobId', authPy, async (req, res) => {
   try {
     const job = await predictionQueue.getJob(req.params.jobId);
 
-    if (!job) {
+    if (!job || !ownsJob(job, req)) {
       return res.status(404).json({ error: 'Job not found' });
     }
 
     const state = await job.getState();
 
     if (state === 'failed') {
+      // job.failedReason is raw Python stderr — stack traces and absolute
+      // server paths — and was being rendered verbatim to the patient.
+      // Keep the detail server-side.
+      console.error(`Job ${job.id} failed:`, job.failedReason);
       return res.json({
         status: 'failed',
-        error: job.failedReason
+        error: 'The prediction could not be completed. Please try again.'
       });
     }
 
@@ -65,6 +77,7 @@ jobRouter.get('/job-result/:jobId', async (req, res) => {
     });
 
   } catch (err) {
+    console.error('Error fetching job result:', err);
     res.status(500).json({ error: 'Error fetching job result' });
   }
 });

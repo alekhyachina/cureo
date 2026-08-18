@@ -4,7 +4,7 @@ const LungData = require('../models/lungdata');
 const User = require('../models/user');
 const authLung = require('../middlewares/authLung');
 
-testLungRouter.post('/api/lungdata',authLung, async (req, res) => {
+testLungRouter.post('/api/lungdata',authLung, async (req, res, next) => {
     const userId = req.user.id; 
     try {
         const { 
@@ -52,7 +52,10 @@ testLungRouter.post('/api/lungdata',authLung, async (req, res) => {
         res.status(200).json({ message: 'Form data submitted successfully!', data: newLungData })
 
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        // Delegate to the global error handler, which maps Mongoose
+        // ValidationError to 400. Returning 500 here made the UI report
+        // the user's own input mistake as a server fault.
+        next(error);
     }
 });
 

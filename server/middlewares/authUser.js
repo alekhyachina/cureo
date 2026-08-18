@@ -13,7 +13,12 @@ const auth = async (req, res, next) => {
         next();
         
         }catch(err){
-        res.status(500).json({error: err.message});
+        // 401, not 500 — see the identical note in authPy.js. Note req.user is
+        // deliberately left as `verified.id` (a bare string): eight call sites
+        // in user.routes.js consume it that way, including
+        // User.findById(req.user) on GET /, so normalising it to an object
+        // here would break every client's startup.
+        return res.status(401).json({msg: 'Invalid or expired token, authorization denied.'});
     }
 };
 

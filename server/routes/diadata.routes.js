@@ -4,7 +4,7 @@ const DiaData = require('../models/diadata');
 const User = require('../models/user');
 const authDia = require('../middlewares/authDia');
 
-testDiaRouter.post('/api/diadata', authDia, async (req, res) => {
+testDiaRouter.post('/api/diadata', authDia, async (req, res, next) => {
     const userId = req.user.id; 
     
     try {
@@ -55,7 +55,10 @@ testDiaRouter.post('/api/diadata', authDia, async (req, res) => {
         res.status(200).json({ message: 'Form data submitted successfully!', data: newDiaData })
 
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        // Delegate to the global error handler, which maps Mongoose
+        // ValidationError to 400. Returning 500 here made the UI report
+        // the user's own input mistake as a server fault.
+        next(error);
     }
 
 });

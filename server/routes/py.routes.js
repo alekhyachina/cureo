@@ -26,7 +26,11 @@ pyRouter.post('/cardio-predict', authPy, async (req, res) => {
       'prediction',
       {
         type: 'cardio',
-        dataId: latestCardioDataId
+        dataId: latestCardioDataId,
+        // Stamped so /api/job-status and /api/job-result can verify the
+        // caller owns the job. The worker destructures only { type, dataId },
+        // so this extra key cannot affect prediction behaviour.
+        userId
       },
       {
         attempts: 3, // retry 3 times
@@ -70,7 +74,11 @@ pyRouter.post('/dia-predict', authPy, async (req, res) => {
       'prediction',
       {
         type: 'diabetes',
-        dataId: latestDiaDataId
+        dataId: latestDiaDataId,
+        // Stamped so /api/job-status and /api/job-result can verify the
+        // caller owns the job. The worker destructures only { type, dataId },
+        // so this extra key cannot affect prediction behaviour.
+        userId
       },
       {
         attempts: 3,
@@ -110,7 +118,11 @@ pyRouter.post('/lung-predict', authPy, async (req, res) => {
       'prediction',
       {
         type: 'lung',
-        dataId: latestLungDataId
+        dataId: latestLungDataId,
+        // Stamped so /api/job-status and /api/job-result can verify the
+        // caller owns the job. The worker destructures only { type, dataId },
+        // so this extra key cannot affect prediction behaviour.
+        userId
       },
       {
         attempts: 3,
@@ -151,6 +163,17 @@ pyRouter.post('/view-cardio-report', authPy, async (req, res) => {
       return res.status(404).json({ error: 'User not found for the given CardioData.' });
     }
 
+    // The handler already resolved the owner but never compared it to the
+    // caller, so any authenticated user could read anyone's clinical record —
+    // and the response hands back the owner's real name alongside it. 404
+    // rather than 403 so this does not confirm that a given id exists.
+    // Ownership is derived from the User array rather than a `userId` column
+    // because LungData has no such field, and the three routes stay symmetric.
+    if (user._id.toString() !== req.user.id) {
+      console.warn(`[authz] user ${req.user.id} attempted to read cardio report ${reportId} owned by ${user._id}`);
+      return res.status(404).json({ error: 'Cardio report not found.' });
+    }
+
     res.json({
       cardiodata,
       userName: user.fullName,
@@ -181,9 +204,14 @@ pyRouter.post('/view-dia-report', authPy, async (req, res) => {
     const user = await User.findOne({ userDiaPredictionData: reportId });
 
     if (!user) {
-      return res.status(404).json({ error: 'User not found for the given CardioData.' });
+      return res.status(404).json({ error: 'User not found for the given DiaData.' });
     }
 
+    // See /view-cardio-report — same IDOR, same fix.
+    if (user._id.toString() !== req.user.id) {
+      console.warn(`[authz] user ${req.user.id} attempted to read diabetes report ${reportId} owned by ${user._id}`);
+      return res.status(404).json({ error: 'Diabetes report not found.' });
+    }
 
     res.json({
       diadata,
@@ -218,6 +246,13 @@ pyRouter.post('/view-lung-report', authPy, async (req, res) => {
       return res.status(404).json({ error: 'User not found for the given Lung Data.' });
     }
 
+    // See /view-cardio-report — same IDOR, same fix. Note this deliberately
+    // does NOT use lungdata.userId: that field is absent from the LungData
+    // schema, so comparing against it would 404 every lung report.
+    if (user._id.toString() !== req.user.id) {
+      console.warn(`[authz] user ${req.user.id} attempted to read lung report ${reportId} owned by ${user._id}`);
+      return res.status(404).json({ error: 'Lung report not found.' });
+    }
 
     res.json({
       lungdata,
